@@ -27,14 +27,7 @@ trabalhoOTM/
 │   ├── grafico_comparativo.png        # Gráfico combinado (tempo + GAP)
 │   ├── grafico_topologia.png          # Ilustração da topologia PLI vs. GRASP (N = 80)
 │   └── logs/
-│       └── cbc_rssf_*.txt             # Logs brutos do solver CBC por instância
-├── artigo/
-│   ├── artigo_rssf.tex                # Fonte LaTeX do artigo completo (padrão SBC)
-│   ├── artigo_rssf.pdf                # Artigo final compilado (>= 10 páginas)
-│   ├── sbc-template.sty               # Estilo oficial SBC
-│   ├── sbc.bst                        # Estilo bibliográfico SBC
-│   └── sbc-template.bib               # Referências bibliográficas verificadas (BibTeX)
-└── modelosparapublicaodeartigos/      # Arquivos originais do template SBC fornecidos na disciplina
+│       └── cbc_rssf_*.txt             # Logs brutos do solver CBC por 
 ```
 
 ---
@@ -69,16 +62,4 @@ Os resultados (`.csv`, logs do CBC em `resultados/logs/`, especificações do am
 
 ---
 
-## Como Compilar o Artigo em LaTeX
 
-A partir da raiz do projeto:
-
-```bash
-cd artigo
-pdflatex artigo_rssf.tex
-bibtex artigo_rssf
-pdflatex artigo_rssf.tex
-pdflatex artigo_rssf.tex
-```
-
-O PDF final será gerado em `artigo/artigo_rssf.pdf`.
