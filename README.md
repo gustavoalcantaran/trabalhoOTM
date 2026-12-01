@@ -1,52 +1,65 @@
-# Trabalho Prático - Otimização 1 (CEFET-MG)
+# Trabalho Prático — Otimização 1 (CEFET-MG)
 
+**Disciplina:** Otimização 1 — Departamento de Computação (DECOM), CEFET-MG, Campus II  
 **Professor:** Flávio Vinícius Cruzeiro Martins  
+**Autores:**
+- **Marcelo Faria Moreira** (Matrícula: `20223007135`)
+- **Gustavo Alcântara do Nascimento** (Matrícula: `20233007587`)
+
 **Tema:** Posicionamento e Cobertura em Redes de Sensores Sem Fio (RSSF)
 
 ---
 
-## 📌 Sobre o Problema
+## Estrutura do Repositório
 
-O objetivo do trabalho é encontrar as melhores posições para instalar sensores em uma área geográfica, de modo a:
-1. **Cobrir 100% dos pontos da região** (com o raio de sensoriamento de cada nó).
-2. **Garantir conectividade** (todos os sensores instalados devem conseguir transmitir seus dados via rádio até uma estação central / *Sink*).
-3. **Minimizar o custo total de instalação.**
+```text
+trabalhoOTM/
+├── README.md                          # Documentação geral e instruções de execução
+├── docs/
+│   └── Trabalho_Prático.pdf           # Enunciado oficial do trabalho prático
+├── codigo/
+│   └── experimento_rssf.py            # Modelo PLI (PuLP/CBC), meta-heurística GRASP, métricas e gráficos
+├── resultados/
+│   ├── ambiente.json                  # Especificações reais de hardware e software da máquina
+│   ├── resultados_experimentos.csv    # Tabela completa com métricas do solver CBC e do GRASP
+│   ├── grafico_tempo.png              # Comparativo de tempo de execução (escala logarítmica)
+│   ├── grafico_gap.png                # GAP percentual do GRASP vs. PLI e GAP de relaxação linear
+│   ├── grafico_comparativo.png        # Gráfico combinado (tempo + GAP)
+│   ├── grafico_topologia.png          # Ilustração da topologia PLI vs. GRASP (N = 80)
+│   └── logs/
+│       └── cbc_rssf_*.txt             # Logs brutos do solver CBC por 
+```
 
 ---
 
-## ⚙️ O que tem no código (`experimento_rssf.py`)
+## Sobre o Problema e Abordagens
 
-O script compara duas abordagens para resolver o mesmo problema:
+O trabalho aborda o **Problema de Posicionamento, Cobertura e Conectividade em Redes de Sensores Sem Fio (RSSF)**, cujo objetivo é selecionar um subconjunto de pontos para instalação de sensores minimizando o custo total, sujeito a:
 
-1. **Modelo Exato - PLI (Programação Linear Inteira):**
-   * Baseado na modelagem de fluxo do artigo de **Fonseca et al. (SBPO 2019 / CEFET-MG)**.
-   * Utiliza o solver CBC (via biblioteca `PuLP`) para encontrar a **solução ótima comprovada** (gabarito).
-2. **Meta-heurística - GRASP:**
-   * Atende à sugestão do professor no enunciado.
-   * Executa em duas fases (Construção Gulosa Aleatorizada com lista de candidatos $\alpha = 0.3$ + Busca Local de remoção de redundâncias).
-   * Encontra soluções quase idênticas ao ótimo em milissegundos.
+1. **Cobertura total ($1$-cobertura):** todos os $N$ pontos-alvo da região monitorada devem estar dentro do raio de sensoriamento ($R_s = 18{,}0\text{ m}$) de pelo menos um sensor ativo.
+2. **Conectividade multi-salto até o *sink*:** todos os sensores ativos devem conseguir encaminhar seus dados, diretamente ou por múltiplos saltos ($R_c = 25{,}0\text{ m}$), até a estação-base (*sink*) localizada no centro da região.
+
+Duas abordagens são implementadas e comparadas em [`codigo/experimento_rssf.py`](codigo/experimento_rssf.py):
+
+- **Modelo Exato (PLI):** formulação de Programação Linear Inteira Mista baseada em conservação de fluxo de *commodity* única (inspirada em Nakamura et al., 2005 e Fonseca et al., SBPO 2022), modelada em `PuLP` e resolvida com o solver `CBC` com limite de **60 minutos (3600 s)** por instância, extraindo tempo, iterações simplex, nós *branch-and-bound*, *gap* de relaxação linear e *gap* final.
+- **Meta-heurística GRASP:** algoritmo construtivo guloso aleatorizado com Lista Restrita de Candidatos ($\alpha = 0{,}3$), reparo de conectividade por caminhos mínimos de custo mínimo (Dijkstra multi-origem) e busca local de remoção de redundâncias preservando cobertura e conectividade (30 iterações por instância).
 
 ---
 
-## 🚀 Como Executar
+## Como Executar os Experimentos
 
-### 1. Instalar as dependências
+### 1. Instalar dependências Python
 ```bash
 pip install pulp numpy matplotlib
 ```
 
-### 2. Rodar o experimento
+### 2. Executar a bateria completa de testes
 ```bash
-python experimento_rssf.py
+python3 codigo/experimento_rssf.py
 ```
+
+Os resultados (`.csv`, logs do CBC em `resultados/logs/`, especificações do ambiente em `resultados/ambiente.json` e figuras em alta resolução `.png`) são gravados automaticamente na pasta `resultados/`.
 
 ---
 
-## 📊 Arquivos Gerados
 
-Ao rodar o script, ele testa instâncias de tamanhos variados ($N = 10$ a $120$ nós) e gera automaticamente:
-
-* **`resultados_experimentos.csv`**: Tabela com os tempos de execução, custos e o GAP (%) de cada instância. Dá pra abrir no Excel e copiar direto para a tabela do nosso artigo.
-* **`grafico_comparativo.png`**: Imagem com dois gráficos prontos para o artigo:
-  1. Comparativo de tempo computacional (escala logarítmica).
-  2. Gráfico de GAP (%) mostrando a qualidade da solução do GRASP em relação ao ótimo do Solver.
